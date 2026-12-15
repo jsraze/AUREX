@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — Single-tab Matcha-native redesign
+
+- Consolidated all AUREX utilities into one top-level Matcha tab.
+- Reorganized features into native tabbed pages inside a single section.
+- Replaced multiple top-level tabs with a compact live-status card.
+- Reworked page content to use Matcha-native controls and cleaner label/value presentation.
+
 ## 1.1.0 — Universal utility expansion
 
 - Added live FPS, frame-time, player-count, and session-uptime monitoring.
