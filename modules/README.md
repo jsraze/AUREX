@@ -7,8 +7,8 @@ This folder is the home for source-controlled examples and documentation for gam
 Register modules with the core's `AUREX.RegisterModule` function. Each module must provide:
 
 - `Name`: unique string identifier
-- `Init`: function called when a configured Place ID matches
-- `PlaceIds`: optional array of numeric Place IDs
+- `Init`: function called when the configured Place ID matches
+- `PlaceIds`: optional array of numeric Place IDs; omitted means universal
 - `Description`: optional UI description
 
 Example:
@@ -26,4 +26,8 @@ AUREX.RegisterModule({
 AUREX.ReloadModules()
 ```
 
-The current core does not automatically discover or download files from this folder. To use a module in this version, include its registration code in the core before the initial module scan, or extend the loader/core with an explicit module-loading mechanism.
+The current core does not automatically discover or download files from this folder. Modules must be included in the source before the initial scan. This is intentional: AUREX does not execute arbitrary third-party remote scripts.
+
+## Module design guidance
+
+Keep integrations specific to experiences you own or are authorized to develop for. Prefer read-only diagnostics, local UI, accessibility/presentation settings, training utilities, and development helpers. Do not use modules to interfere with other players, bypass server authority, or automate combat.
