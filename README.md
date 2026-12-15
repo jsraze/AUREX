@@ -1,6 +1,6 @@
 # AUREX
 
-**AUREX Universal Hub v1.1.0** is a Matcha-oriented Lua utility framework: universal local utilities plus optional source-controlled game integrations.
+**AUREX Universal Hub v1.2.0** is a Matcha-oriented Lua utility framework: universal local utilities plus optional source-controlled game integrations.
 
 ## Loader
 
@@ -12,8 +12,9 @@ loadstring(httpget("https://raw.githubusercontent.com/jsraze/AUREX/refs/heads/ma
 
 The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` from this repository's `main` branch, then reports download and runtime errors in the Matcha console. Matcha documents `game:HttpGet()` as unsupported in its external LuaVM.
 
-## v1.1.0 features
+## v1.2.0 features
 
+- **Single-tab layout:** all utilities live inside one AUREX tab, organized into Matcha-native pages within a single tabbed section, with a compact live-status card.
 - **Overview:** experience identifiers, local session readouts, FPS, and frame time.
 - **Player dashboard:** local character health, position, movement values, and a read-only server roster.
 - **Camera tools:** local FOV control, camera diagnostics, and restore.
@@ -64,7 +65,7 @@ See [modules/README.md](modules/README.md) for the module contract.
 - [VM limitations](https://huoadf.github.io/matcha-docs/limitations/)
 - [File system](https://huoadf.github.io/matcha-docs/filesystem/)
 
-The UI uses Matcha's documented `UI.AddTab`, `tab:Section`, `Toggle`, `Keybind`, `SliderInt`, `InputText`, and `Button` methods. Matcha calls each `UI.AddTab` callback every frame, so tab contents are authored as render definitions.
+The UI uses one `UI.AddTab` and Matcha's documented tabbed-section API (`tab:Section(name, side, pages, max_height)`) to keep all AUREX utilities inside a single top-level tab. The page index is zero-based and each tab callback is a render definition. Controls use Matcha-native widgets including `Toggle`, `Keybind`, `SliderInt`, `InputText`, and `Button`.
 
 ## Compatibility and safety
 
