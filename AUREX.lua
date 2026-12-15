@@ -220,7 +220,7 @@ local function ApplyEnvironment()
         Lighting.ClockTime = 0
     else
         Lighting.Ambient = OriginalLighting.Ambient
-            Lighting.ClockTime = Config.ClockTime
+        Lighting.ClockTime = Config.ClockTime
     end
 end
 
@@ -669,6 +669,7 @@ UI.AddTab("Profiles", function(tab)
             UI.SetValue("aurex_camera_enabled", Config.CameraEnabled)
             UI.SetValue("aurex_camera_fov", Config.FOV)
             UI.SetValue("aurex_night_mode", Config.NightMode)
+            ToggleCamera(Config.CameraEnabled)
             ApplyEnvironment()
             Notify("Profile loaded: " .. SanitizeName(ProfileInputName))
         else
