@@ -2,7 +2,7 @@
 
 ## 1.1.0 — Universal utility expansion
 
-- Added live FPS, frame-time, ping, player-count, and session-uptime monitoring.
+- Added live FPS, frame-time, player-count, and session-uptime monitoring.
 - Expanded the local player dashboard and read-only server roster.
 - Added local camera diagnostics and environment brightness/time controls.
 - Added persistent waypoint coordinate bookmarks (save/list/delete; no teleportation).
