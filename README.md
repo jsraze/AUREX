@@ -30,7 +30,7 @@ The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` f
 
 ## Matcha features intentionally not duplicated
 
-AUREX does **not** implement a Server Browser. Use Matcha's built-in Server Browser for that functionality. AUREX also avoids replicating Matcha's native menu styling and navigation controls; it uses the documented Matcha UI binding system.
+AUREX does **not** implement a Server Browser. Use Matcha's built-in Server Browser for that functionality. AUREX also avoids replicating Matcha's native menu styling and navigation controls; it uses the documented Matcha UI binding system. Its UI customization is limited to AUREX display options such as compact readouts. A one-click rejoin action is not included because I could not verify a supported teleport method in the current Matcha API documentation.
 
 ## Optional game modules
 
