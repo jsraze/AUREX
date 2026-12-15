@@ -1,6 +1,6 @@
 # AUREX
 
-**AUREX Universal Hub v1.0.1** is a Matcha-oriented Lua utility framework with a universal core and optional game-specific integrations.
+**AUREX Universal Hub v1.1.0** is a Matcha-oriented Lua utility framework: universal local utilities plus optional source-controlled game integrations.
 
 ## Loader
 
@@ -10,21 +10,31 @@ Run this in Matcha:
 loadstring(httpget("https://raw.githubusercontent.com/jsraze/AUREX/refs/heads/main/loader.lua"))()
 ```
 
-The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` from this repository's `main` branch, then reports download and runtime errors in the Matcha console. Matcha notes that `loadstring()` returns a function even for invalid syntax, with syntax errors reported when that function runs. Matcha documents `game:HttpGet()` as unsupported in its external LuaVM.
+The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` from this repository's `main` branch, then reports download and runtime errors in the Matcha console. Matcha documents `game:HttpGet()` as unsupported in its external LuaVM.
 
-## Current features
+## v1.1.0 features
 
-- Session and game identification (name, Place ID, Game ID, Job ID)
-- Local player and character information
-- Local camera field-of-view control
-- Local Lighting/night-mode customization with restore
-- Persistent settings in `AUREX/config.json`
-- Optional integrations matched by Place ID
-- Matcha UI tabs for overview, player, camera, visuals, modules, and settings
+- **Overview:** experience identifiers, local session readouts, FPS, frame time, and ping.
+- **Player dashboard:** local character health, position, movement values, and a read-only server roster.
+- **Camera tools:** local FOV control, camera diagnostics, and restore.
+- **Environment tools:** local Lighting time, brightness, night preset, and restore.
+- **Performance monitor:** FPS/frame-time sampling, ping, player count, uptime, and diagnostic snapshots.
+- **Waypoint bookmarks:** save, list, and delete coordinate bookmarks. These are reference points only; no teleport action is included.
+- **Read-only object inspector:** search workspace descendants by name and print matching object names/classes/parents to the Matcha console.
+- **Module manager:** Place ID matching and status for registered, source-controlled integrations.
+- **Session center:** player join/leave event log, session uptime, and saved session snapshots.
+- **Configuration profiles:** save/load named JSON profiles in the Matcha workspace.
+- **Notifications:** in-session event feed and optional Matcha notifications.
+- **Settings:** persistent preferences, reset, and clean unload.
+- **Keybind support:** utility toggles can use Matcha's native keybind widget.
+
+## Matcha features intentionally not duplicated
+
+AUREX does **not** implement a Server Browser. Use Matcha's built-in Server Browser for that functionality. AUREX also avoids replicating Matcha's native menu styling and navigation controls; it uses the documented Matcha UI binding system.
 
 ## Optional game modules
 
-The core exposes a small module registry. A module can be registered before calling `AUREX.ReloadModules()`:
+Register a module with the core's `AUREX.RegisterModule` function:
 
 ```lua
 AUREX.RegisterModule({
@@ -43,21 +53,21 @@ See [modules/README.md](modules/README.md) for the module contract.
 
 ## Repository layout
 
-- `loader.lua` — small remote loader
+- `loader.lua` — remote loader
 - `AUREX.lua` — universal core and Matcha interface
-- `modules/` — documentation and examples for optional integrations
+- `modules/` — module contract and examples
 
-## Matcha references
+## Official Matcha references
 
 - [Getting started](https://huoadf.github.io/matcha-docs/)
 - [UI Binding](https://huoadf.github.io/matcha-docs/ui-binding/)
 - [VM limitations](https://huoadf.github.io/matcha-docs/limitations/)
 - [File system](https://huoadf.github.io/matcha-docs/filesystem/)
 
-The UI is built with Matcha's documented `UI.AddTab`, `tab:Section`, and section widget methods. Matcha calls each `UI.AddTab` render callback every frame, so tab contents are authored as render definitions rather than one-time setup callbacks.
+The UI uses Matcha's documented `UI.AddTab`, `tab:Section`, `Toggle`, `Keybind`, `SliderInt`, `InputText`, and `Button` methods. Matcha calls each `UI.AddTab` callback every frame, so tab contents are authored as render definitions.
 
-## Compatibility notes
+## Compatibility and safety
 
-AUREX targets the Matcha API surface used by this project. Executor APIs and game updates can change; if startup fails, check the Matcha console for the reported error. The current module registry is designed for integrations added to the core before its module scan runs; it does not automatically download arbitrary third-party module files.
+AUREX targets the Matcha API surface used by this project. Matcha is an external LuaVM with API differences from standard Roblox Luau; see the official limitations page. Executor/runtime APIs and game updates can change, so actual in-game compatibility still needs to be verified in Matcha.
 
-AUREX's built-in camera and lighting options are local client-side presentation settings. It is not a server-authority bypass or a tool for interfering with other players.
+Built-in features are observational or local-client presentation/configuration tools. The inspector is read-only. Waypoints are coordinate bookmarks, not teleport commands. AUREX does not include player targeting, combat automation, remote manipulation, server-authority bypasses, or arbitrary remote module downloads.
