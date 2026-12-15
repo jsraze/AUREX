@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — Compact Matcha-native navigation
+
+- Replaced the crowded nested page tabs with a single native category dropdown.
+- Reworked labels and information into shorter, sentence-case readouts.
+- Kept a persistent compact overview panel on the right.
+- Retained one top-level AUREX tab and left Matcha's native Server Browser untouched.
+
 ## 1.2.0 — Single-tab Matcha-native redesign
 
 - Consolidated all AUREX utilities into one top-level Matcha tab.
