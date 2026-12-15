@@ -226,7 +226,6 @@ end
 
 local function RestoreEnvironment()
     Lighting.Ambient = OriginalLighting.Ambient
-    Lighting.OutdoorAmbient = OriginalLighting.OutdoorAmbient
     Lighting.ClockTime = OriginalLighting.ClockTime
     Config.NightMode = false
 end
