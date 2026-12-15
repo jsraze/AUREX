@@ -14,11 +14,11 @@ The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` f
 
 ## v1.1.0 features
 
-- **Overview:** experience identifiers, local session readouts, FPS, frame time, and ping.
+- **Overview:** experience identifiers, local session readouts, FPS, and frame time.
 - **Player dashboard:** local character health, position, movement values, and a read-only server roster.
 - **Camera tools:** local FOV control, camera diagnostics, and restore.
 - **Environment tools:** local Lighting time, brightness, night preset, and restore.
-- **Performance monitor:** FPS/frame-time sampling, ping, player count, uptime, and diagnostic snapshots.
+- **Performance monitor:** FPS/frame-time sampling, player count, uptime, and diagnostic snapshots.
 - **Waypoint bookmarks:** save, list, and delete coordinate bookmarks. These are reference points only; no teleport action is included.
 - **Read-only object inspector:** search workspace descendants by name and print matching object names/classes/parents to the Matcha console.
 - **Module manager:** Place ID matching and status for registered, source-controlled integrations.
