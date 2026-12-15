@@ -13,12 +13,13 @@ if not downloaded then
     return
 end
 
-local compiled, chunk = pcall(loadstring, source)
-if not compiled or type(chunk) ~= "function" then
-    warn("[AUREX Loader] Compilation failed:", chunk)
+local chunk = loadstring(source)
+if type(chunk) ~= "function" then
+    warn("[AUREX Loader] Matcha did not return a runnable script function.")
     return
 end
 
+-- Matcha reports loadstring syntax errors in its console when the chunk runs.
 local ran, err = pcall(chunk)
 if not ran then
     warn("[AUREX Loader] AUREX failed to start:", err)
