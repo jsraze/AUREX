@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 — Universal utility expansion
+
+- Added live FPS, frame-time, ping, player-count, and session-uptime monitoring.
+- Expanded the local player dashboard and read-only server roster.
+- Added local camera diagnostics and environment brightness/time controls.
+- Added persistent waypoint coordinate bookmarks (save/list/delete; no teleportation).
+- Added a read-only workspace object inspector with console output.
+- Added session join/leave logging and session snapshots.
+- Added named configuration profiles.
+- Added an in-session notification/event center.
+- Expanded the module manager and documented the source-controlled module contract.
+- Added native Matcha keybind widgets to utility controls.
+- Added clean unload and restore handling.
+- Explicitly left Server Browser functionality to Matcha.
+
 ## 1.0.1 — Matcha compatibility update
 
 - Changed the remote loader to use Matcha's documented `httpget(url)` global instead of unsupported `game:HttpGet()`.
