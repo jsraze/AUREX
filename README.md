@@ -7,7 +7,7 @@
 Run this in Matcha:
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/jsraze/AUREX/refs/heads/main/loader.lua"))()
+loadstring(httpget("https://raw.githubusercontent.com/jsraze/AUREX/refs/heads/main/loader.lua"))()
 ```
 
 The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` from this repository's `main` branch, then reports download and runtime errors in the Matcha console. Matcha notes that `loadstring()` returns a function even for invalid syntax, with syntax errors reported when that function runs. Matcha documents `game:HttpGet()` as unsupported in its external LuaVM.
