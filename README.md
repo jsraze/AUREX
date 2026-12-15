@@ -1,6 +1,6 @@
 # AUREX
 
-**AUREX Universal Hub** is a Matcha-oriented Lua utility framework with a universal core and optional game-specific integrations.
+**AUREX Universal Hub v1.0.1** is a Matcha-oriented Lua utility framework with a universal core and optional game-specific integrations.
 
 ## Loader
 
@@ -10,7 +10,7 @@ Run this in Matcha:
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jsraze/AUREX/refs/heads/main/loader.lua"))()
 ```
 
-The loader fetches `AUREX.lua` from this repository's `main` branch and reports download, compilation, or startup errors in the executor output.
+The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` from this repository's `main` branch, then reports download or startup errors in the Matcha console. Matcha documents `game:HttpGet()` as unsupported in its external LuaVM.
 
 ## Current features
 
@@ -46,6 +46,15 @@ See [modules/README.md](modules/README.md) for the module contract.
 - `loader.lua` — small remote loader
 - `AUREX.lua` — universal core and Matcha interface
 - `modules/` — documentation and examples for optional integrations
+
+## Matcha references
+
+- [Getting started](https://huoadf.github.io/matcha-docs/)
+- [UI Binding](https://huoadf.github.io/matcha-docs/ui-binding/)
+- [VM limitations](https://huoadf.github.io/matcha-docs/limitations/)
+- [File system](https://huoadf.github.io/matcha-docs/filesystem/)
+
+The UI is built with Matcha's documented `UI.AddTab`, `tab:Section`, and section widget methods. Matcha calls each `UI.AddTab` render callback every frame, so tab contents are authored as render definitions rather than one-time setup callbacks.
 
 ## Compatibility notes
 
