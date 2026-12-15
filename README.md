@@ -1,6 +1,6 @@
 # AUREX
 
-**AUREX Universal Hub v1.2.0** is a Matcha-oriented Lua utility framework: universal local utilities plus optional source-controlled game integrations.
+**AUREX Universal Hub v1.3.0** is a Matcha-oriented Lua utility framework: universal local utilities plus optional source-controlled game integrations.
 
 ## Loader
 
@@ -12,7 +12,7 @@ loadstring(httpget("https://raw.githubusercontent.com/jsraze/AUREX/refs/heads/ma
 
 The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` from this repository's `main` branch, then reports download and runtime errors in the Matcha console. Matcha documents `game:HttpGet()` as unsupported in its external LuaVM.
 
-## v1.2.0 features
+## v1.3.0 features
 
 - **Single-tab layout:** all utilities live inside one AUREX tab, organized into Matcha-native pages within a single tabbed section, with a compact live-status card.
 - **Overview:** experience identifiers, local session readouts, FPS, and frame time.
@@ -27,6 +27,7 @@ The loader uses Matcha's documented `httpget(url)` global to fetch `AUREX.lua` f
 - **Configuration profiles:** save/load named JSON profiles in the Matcha workspace.
 - **Notifications:** in-session event feed and optional Matcha notifications.
 - **Settings:** persistent preferences, reset, and clean unload.
+- **Compact navigation:** one category dropdown inside the single AUREX tab, with a persistent overview panel. Uses Matcha's native Combo widget rather than narrow nested page tabs.
 - **Keybind support:** utility toggles can use Matcha's native keybind widget.
 
 ## Matcha features intentionally not duplicated
