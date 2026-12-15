@@ -16,14 +16,13 @@ local Lighting = game:GetService("Lighting")
 local HttpService = game:GetService("HttpService")
 
 local LocalPlayer = Players.LocalPlayer
-local VERSION = "1.0.0"
+local VERSION = "1.0.1"
 local CONFIG_PATH = "AUREX/config.json"
 
 local OriginalFOV = nil
 local OriginalLighting = {
     Ambient = Lighting.Ambient,
-    ClockTime = Lighting.ClockTime,
-    Exposure = Lighting.ExposureCompensation
+    ClockTime = Lighting.ClockTime
 }
 
 local ModuleRegistry = {}
@@ -159,11 +158,9 @@ local function ToggleNightMode(state)
     if state then
         Lighting.Ambient = Color3.fromRGB(100, 100, 115)
         Lighting.ClockTime = 0
-        Lighting.ExposureCompensation = 0.2
     else
         Lighting.Ambient = OriginalLighting.Ambient
         Lighting.ClockTime = OriginalLighting.ClockTime
-        Lighting.ExposureCompensation = OriginalLighting.Exposure
     end
 end
 
