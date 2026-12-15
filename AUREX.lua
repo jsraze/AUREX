@@ -98,7 +98,6 @@ local Defaults = {
     CameraEnabled = false,
     FOV = 70,
     NightMode = false,
-    Brightness = Lighting.Brightness,
     ClockTime = Lighting.ClockTime,
     Notifications = true,
     ShowSessionInfo = true,
@@ -195,8 +194,6 @@ end
 local OriginalFOV = nil
 local OriginalLighting = {
     Ambient = Lighting.Ambient,
-    OutdoorAmbient = Lighting.OutdoorAmbient,
-    Brightness = Lighting.Brightness,
     ClockTime = Lighting.ClockTime
 }
 
@@ -220,20 +217,16 @@ end
 local function ApplyEnvironment()
     if Config.NightMode then
         Lighting.Ambient = Color3.fromRGB(105, 105, 120)
-        Lighting.OutdoorAmbient = Color3.fromRGB(75, 75, 90)
         Lighting.ClockTime = 0
     else
         Lighting.Ambient = OriginalLighting.Ambient
-        Lighting.OutdoorAmbient = OriginalLighting.OutdoorAmbient
-        Lighting.ClockTime = Config.ClockTime
+            Lighting.ClockTime = Config.ClockTime
     end
-    Lighting.Brightness = Config.Brightness
 end
 
 local function RestoreEnvironment()
     Lighting.Ambient = OriginalLighting.Ambient
     Lighting.OutdoorAmbient = OriginalLighting.OutdoorAmbient
-    Lighting.Brightness = OriginalLighting.Brightness
     Lighting.ClockTime = OriginalLighting.ClockTime
     Config.NightMode = false
 end
@@ -259,14 +252,6 @@ PerformanceConnection = RunService.RenderStepped:Connect(function(deltaTime)
         FrameWindowStart = now
     end
 end)
-
-local function GetPing()
-    local ok, value = pcall(function()
-        return LocalPlayer:GetNetworkPing() * 1000
-    end)
-    if ok then return math.floor(value + 0.5) end
-    return nil
-end
 
 --==================================================
 -- 06. WAYPOINTS (BOOKMARKS ONLY)
@@ -321,15 +306,19 @@ local function AppendSessionLine(message)
     end)
 end
 
-table.insert(SessionConnections, Players.PlayerAdded:Connect(function(player)
-    LogEvent(player.Name .. " joined")
-    AppendSessionLine(player.Name .. " joined")
-end))
+pcall(function()
+    table.insert(SessionConnections, Players.PlayerAdded:Connect(function(player)
+        LogEvent(player.Name .. " joined")
+        AppendSessionLine(player.Name .. " joined")
+    end))
+end)
 
-table.insert(SessionConnections, Players.PlayerRemoving:Connect(function(player)
-    LogEvent(player.Name .. " left")
-    AppendSessionLine(player.Name .. " left")
-end))
+pcall(function()
+    table.insert(SessionConnections, Players.PlayerRemoving:Connect(function(player)
+        LogEvent(player.Name .. " left")
+        AppendSessionLine(player.Name .. " left")
+    end))
+end)
 
 AppendSessionLine("Session started | PlaceId=" .. tostring(game.PlaceId) .. " | JobId=" .. tostring(game.JobId))
 
@@ -345,8 +334,7 @@ local function GetPlayerSummary()
         end
         table.insert(rows, {
             Name = player.Name,
-            DisplayName = player.DisplayName,
-            Health = humanoid and math.floor(humanoid.Health) or nil,
+                Health = humanoid and math.floor(humanoid.Health) or nil,
             MaxHealth = humanoid and math.floor(humanoid.MaxHealth) or nil,
             Distance = distance
         })
@@ -449,8 +437,6 @@ UI.AddTab("AUREX", function(tab)
     if Config.ShowSessionInfo then
         runtime:Text("FPS: " .. tostring(CurrentFPS))
         runtime:Text("Frame time: " .. string.format("%.2f ms", LastDelta * 1000))
-        local ping = GetPing()
-        runtime:Text("Ping: " .. (ping and (tostring(ping) .. " ms") or "Unavailable"))
         runtime:Text("Session: " .. tostring(math.floor(os.time() - SessionStarted)) .. " seconds")
     else
         runtime:Text("Session readouts are hidden in Settings.")
@@ -467,13 +453,10 @@ UI.AddTab("Player", function(tab)
     local position = GetPosition()
     localSection:Text("Username: " .. LocalPlayer.Name)
     if not Config.CompactReadouts then
-        localSection:Text("Display name: " .. LocalPlayer.DisplayName)
         localSection:Text("User ID: " .. tostring(LocalPlayer.UserId))
     end
     localSection:Text("Health: " .. (humanoid and (tostring(math.floor(humanoid.Health)) .. " / " .. tostring(math.floor(humanoid.MaxHealth))) or "Unavailable"))
     localSection:Text("Position: " .. (position and FormatVector(position) or "Unavailable"))
-    localSection:Text("WalkSpeed: " .. (humanoid and tostring(humanoid.WalkSpeed) or "Unavailable"))
-    localSection:Text("JumpPower: " .. (humanoid and tostring(humanoid.JumpPower) or "Unavailable"))
 
     local roster = tab:Section("Player Roster", "Right")
     for _, row in ipairs(GetPlayerSummary()) do
@@ -494,7 +477,7 @@ UI.AddTab("Camera", function(tab)
     end)
     local cameraKey = camera:Keybind("aurex_camera_key", 0, "toggle")
     cameraKey:AddToHotkey("Custom FOV", "aurex_camera_enabled")
-    if cameraKey:IsEnabled() ~= Config.CameraEnabled then
+    if cameraKey:GetKeyName() ~= "none" and cameraKey:IsEnabled() ~= Config.CameraEnabled then
         Config.CameraEnabled = cameraKey:IsEnabled()
         ToggleCamera(Config.CameraEnabled)
         SaveConfig()
@@ -513,9 +496,7 @@ UI.AddTab("Camera", function(tab)
 
     local view = tab:Section("Camera Information", "Right")
     local current = GetCamera()
-    view:Text("Camera type: " .. (current and tostring(current.CameraType) or "Unavailable"))
     view:Text("Camera FOV: " .. (current and tostring(math.floor(current.FieldOfView)) or "Unavailable"))
-    view:Text("Camera subject: " .. (current and current.CameraSubject and current.CameraSubject.Name or "Unavailable"))
     view:Text("Camera controls affect only your local view.")
 end)
 
@@ -528,16 +509,11 @@ UI.AddTab("Visuals", function(tab)
     end)
     local nightKey = env:Keybind("aurex_night_key", 0, "toggle")
     nightKey:AddToHotkey("Night Mode", "aurex_night_mode")
-    if nightKey:IsEnabled() ~= Config.NightMode then
+    if nightKey:GetKeyName() ~= "none" and nightKey:IsEnabled() ~= Config.NightMode then
         Config.NightMode = nightKey:IsEnabled()
         ApplyEnvironment()
         SaveConfig()
     end
-    env:SliderInt("aurex_brightness", "Brightness", 0, 10, math.floor(Config.Brightness), function(value)
-        Config.Brightness = value
-        Lighting.Brightness = value
-        SaveConfig()
-    end)
     env:SliderInt("aurex_clock_time", "Time of day", 0, 24, math.floor(Config.ClockTime), function(value)
         Config.ClockTime = value
         if not Config.NightMode then Lighting.ClockTime = value end
@@ -567,22 +543,22 @@ UI.AddTab("Performance", function(tab)
     if Config.PerformanceMonitor then
         monitor:Text("FPS: " .. tostring(CurrentFPS))
         monitor:Text("Frame time: " .. string.format("%.2f ms", LastDelta * 1000))
-        local ping = GetPing()
-        monitor:Text("Network ping: " .. (ping and (tostring(ping) .. " ms") or "Unavailable"))
         monitor:Text("Players in session: " .. tostring(#Players:GetPlayers()))
         monitor:Text("Session uptime: " .. tostring(math.floor(os.time() - SessionStarted)) .. " sec")
     else
         monitor:Text("Performance readouts hidden.")
     end
     monitor:Button("Write performance snapshot to log", function()
-        AppendSessionLine("Performance | FPS=" .. CurrentFPS .. " | FrameMs=" .. string.format("%.2f", LastDelta * 1000) .. " | Ping=" .. tostring(GetPing()))
+        AppendSessionLine("Performance | FPS=" .. CurrentFPS .. " | FrameMs=" .. string.format("%.2f", LastDelta * 1000))
         Notify("Performance snapshot logged")
     end)
 
     local diagnostics = tab:Section("Diagnostics", "Right")
     diagnostics:Text("Place ID: " .. tostring(game.PlaceId))
     diagnostics:Text("Workspace descendants: " .. tostring(#workspace:GetDescendants()))
-    diagnostics:Text("Lua heap: " .. (collectgarbage and tostring(math.floor(collectgarbage("count"))) .. " KB" or "Unavailable"))
+    local heapText = "Unavailable"
+    pcall(function() heapText = tostring(math.floor(collectgarbage("count"))) .. " KB" end)
+    diagnostics:Text("Lua heap: " .. heapText)
     diagnostics:Text("Monitor is observational; it does not change game performance settings.")
 end)
 
