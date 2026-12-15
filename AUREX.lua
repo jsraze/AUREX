@@ -1,6 +1,6 @@
 --[[
     AUREX UNIVERSAL HUB
-    Version: 1.2.0
+    Version: 1.3.0
     Runtime: Matcha
     Universal, client-side utilities and optional authorized integrations.
 
@@ -18,7 +18,7 @@ local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 
 local LocalPlayer = Players.LocalPlayer
-local VERSION = "1.2.0"
+local VERSION = "1.3.0"
 local ROOT_PATH = "AUREX"
 local CONFIG_PATH = ROOT_PATH .. "/config.json"
 local WAYPOINT_PATH = ROOT_PATH .. "/waypoints.json"
@@ -421,59 +421,60 @@ AUREX = {
 
 assert(UI, "Matcha UI library unavailable")
 
--- One Matcha tab, with native tabbed pages inside a single section.
--- This keeps AUREX visually contained and follows Matcha's UI Binding API.
+-- One top-level AUREX tab. Use Matcha's native Combo as a compact page
+-- selector instead of squeezing eleven tiny page tabs into a section header.
+local selectedPage = 0
+local pageNames = {
+    "Home", "Player", "Camera", "Visuals", "Performance",
+    "Waypoints", "Inspector", "Modules", "Session", "Profiles", "Settings"
+}
+
 UI.AddTab("AUREX", function(tab)
     local gameInfo = GetGameInformation()
-    local pages = {"Home", "Player", "Camera", "Visuals", "Performance", "Waypoints", "Inspector", "Modules", "Session", "Profiles", "Settings"}
-    local panel = tab:Section("AUREX | Universal Utilities", "Left", pages, 760)
+    local panel = tab:Section("AUREX", "Left")
+    panel:Combo("aurex_page", "Category", pageNames, selectedPage, function(index)
+        selectedPage = index
+    end)
 
-    if panel.page == 0 then
-        panel:Text("AUREX  |  v" .. VERSION)
+    if selectedPage == 0 then
+        panel:Text("Welcome to AUREX")
+        panel:Text("A compact set of utilities for your current experience.")
         panel:Spacing()
-        panel:Text("EXPERIENCE")
-        panel:Text(gameInfo.Name)
-        panel:Text("PLACE ID")
-        panel:Text(tostring(gameInfo.PlaceId))
-        panel:Text("GAME ID")
-        panel:Text(tostring(gameInfo.GameId))
-        panel:Text("LOCAL PLAYER")
-        panel:Text(LocalPlayer.Name)
-        panel:Text("PLAYERS IN SESSION")
-        panel:Text(tostring(#Players:GetPlayers()))
+        panel:Text("Experience: " .. gameInfo.Name)
+        panel:Text("Place ID: " .. tostring(gameInfo.PlaceId))
+        panel:Text("Game ID: " .. tostring(gameInfo.GameId))
+        panel:Text("Local player: " .. LocalPlayer.Name)
+        panel:Text("Players in session: " .. tostring(#Players:GetPlayers()))
         panel:Spacing()
-        panel:Button("Refresh game integrations", function()
+        panel:Button("Refresh integrations", function()
             ModuleStatus = {}
             LoadGameModules()
-            Notify("Game integration scan completed")
+            Notify("Integration scan completed")
         end)
-        panel:Button("Save current configuration", function()
+        panel:Button("Save configuration", function()
             if SaveConfig() then Notify("Configuration saved") end
         end)
 
-    elseif panel.page == 1 then
+    elseif selectedPage == 1 then
+        panel:Text("Your character")
         local humanoid = GetHumanoid()
         local position = GetPosition()
-        panel:Text("LOCAL PLAYER")
-        panel:Text(LocalPlayer.Name)
-        panel:Text("USER ID")
-        panel:Text(tostring(LocalPlayer.UserId))
-        panel:Text("HEALTH")
-        panel:Text(humanoid and (tostring(math.floor(humanoid.Health)) .. " / " .. tostring(math.floor(humanoid.MaxHealth))) or "Unavailable")
-        panel:Text("POSITION")
-        panel:Text(position and FormatVector(position) or "Unavailable")
+        panel:Text("Username: " .. LocalPlayer.Name)
+        panel:Text("User ID: " .. tostring(LocalPlayer.UserId))
+        panel:Text("Health: " .. (humanoid and (tostring(math.floor(humanoid.Health)) .. " / " .. tostring(math.floor(humanoid.MaxHealth))) or "Unavailable"))
+        panel:Text("Position: " .. (position and FormatVector(position) or "Unavailable"))
         panel:Spacing()
-        panel:Text("PLAYER ROSTER")
+        panel:Text("Players in this session")
         for _, row in ipairs(GetPlayerSummary()) do
             local line = row.Name
-            if row.Health then line = line .. "  |  " .. row.Health .. "/" .. row.MaxHealth .. " HP" end
-            if row.Distance then line = line .. "  |  " .. math.floor(row.Distance) .. " studs" end
+            if row.Health then line = line .. "  •  " .. row.Health .. "/" .. row.MaxHealth .. " HP" end
+            if row.Distance then line = line .. "  •  " .. math.floor(row.Distance) .. " studs" end
             panel:Text(line)
         end
 
-    elseif panel.page == 2 then
-        panel:Text("LOCAL CAMERA")
-        panel:Toggle("aurex_camera_enabled", "Custom FOV", Config.CameraEnabled, function(state)
+    elseif selectedPage == 2 then
+        panel:Text("Camera")
+        panel:Toggle("aurex_camera_enabled", "Custom field of view", Config.CameraEnabled, function(state)
             Config.CameraEnabled = state
             ToggleCamera(state)
             SaveConfig()
@@ -485,23 +486,20 @@ UI.AddTab("AUREX", function(tab)
             ToggleCamera(Config.CameraEnabled)
             SaveConfig()
         end
-        panel:SliderInt("aurex_camera_fov", "Field of View", 40, 120, Config.FOV, function(value)
+        panel:SliderInt("aurex_camera_fov", "Field of view", 40, 120, Config.FOV, function(value)
             Config.FOV = value
             if Config.CameraEnabled then SetFOV(value) end
             SaveConfig()
         end)
-        panel:Button("Restore original FOV", function()
+        panel:Button("Restore original field of view", function()
             Config.CameraEnabled = false
             ToggleCamera(false)
             UI.SetValue("aurex_camera_enabled", false)
             Notify("Camera restored")
         end)
-        local camera = GetCamera()
-        panel:Text("CURRENT FOV")
-        panel:Text(camera and tostring(math.floor(camera.FieldOfView)) or "Unavailable")
 
-    elseif panel.page == 3 then
-        panel:Text("LOCAL ENVIRONMENT")
+    elseif selectedPage == 3 then
+        panel:Text("Environment")
         panel:Toggle("aurex_night_mode", "Night mode", Config.NightMode, function(state)
             Config.NightMode = state
             ApplyEnvironment()
@@ -519,7 +517,7 @@ UI.AddTab("AUREX", function(tab)
             if not Config.NightMode then Lighting.ClockTime = value end
             SaveConfig()
         end)
-        panel:Toggle("aurex_compact_readouts", "Compact readouts", Config.CompactReadouts, function(value)
+        panel:Toggle("aurex_compact_readouts", "Compact player information", Config.CompactReadouts, function(value)
             Config.CompactReadouts = value
             SaveConfig()
         end)
@@ -529,36 +527,31 @@ UI.AddTab("AUREX", function(tab)
             Notify("Environment restored")
         end)
 
-    elseif panel.page == 4 then
-        panel:Text("PERFORMANCE MONITOR")
-        panel:Toggle("aurex_performance_monitor", "Enable readouts", Config.PerformanceMonitor, function(state)
+    elseif selectedPage == 4 then
+        panel:Text("Performance")
+        panel:Toggle("aurex_performance_monitor", "Show performance information", Config.PerformanceMonitor, function(state)
             Config.PerformanceMonitor = state
             SaveConfig()
         end)
         if Config.PerformanceMonitor then
-            panel:Text("FPS")
-            panel:Text(tostring(CurrentFPS))
-            panel:Text("FRAME TIME")
-            panel:Text(string.format("%.2f ms", LastDelta * 1000))
-            panel:Text("PLAYERS")
-            panel:Text(tostring(#Players:GetPlayers()))
-            panel:Text("SESSION UPTIME")
-            panel:Text(tostring(math.floor(os.time() - SessionStarted)) .. " seconds")
+            panel:Text("Frame rate: " .. tostring(CurrentFPS) .. " FPS")
+            panel:Text("Frame time: " .. string.format("%.2f ms", LastDelta * 1000))
+            panel:Text("Players: " .. tostring(#Players:GetPlayers()))
+            panel:Text("Session uptime: " .. tostring(math.floor(os.time() - SessionStarted)) .. " seconds")
         end
         panel:Spacing()
-        panel:Button("Log performance snapshot", function()
+        panel:Button("Save performance snapshot", function()
             AppendSessionLine("Performance | FPS=" .. CurrentFPS .. " | FrameMs=" .. string.format("%.2f", LastDelta * 1000))
-            Notify("Performance snapshot logged")
+            Notify("Performance snapshot saved")
         end)
-        panel:Text("DIAGNOSTICS")
-        panel:Text("Workspace objects: " .. tostring(#workspace:GetDescendants()))
         local heapText = "Unavailable"
         pcall(function() heapText = tostring(math.floor(collectgarbage("count"))) .. " KB" end)
-        panel:Text("Lua heap: " .. heapText)
+        panel:Text("Workspace objects: " .. tostring(#workspace:GetDescendants()))
+        panel:Text("Lua memory: " .. heapText)
 
-    elseif panel.page == 5 then
-        panel:Text("WAYPOINT BOOKMARKS")
-        panel:InputText("aurex_waypoint_name", "Waypoint name", WaypointInputName, function(value)
+    elseif selectedPage == 5 then
+        panel:Text("Saved locations")
+        panel:InputText("aurex_waypoint_name", "New waypoint name", WaypointInputName, function(value)
             WaypointInputName = value
         end)
         panel:Button("Save current position", function()
@@ -568,28 +561,27 @@ UI.AddTab("AUREX", function(tab)
                 Notify("Could not save waypoint")
             end
         end)
-        panel:Text("SAVED WAYPOINTS")
         local names = ListWaypointNames()
-        if #names == 0 then panel:Text("No saved waypoints") end
+        if #names == 0 then panel:Text("You have no saved waypoints yet.") end
         for _, name in ipairs(names) do
             local point = Waypoints[name]
-            panel:Text(name)
-            panel:Text(string.format("%.1f, %.1f, %.1f  |  Place %s", point.X, point.Y, point.Z, tostring(point.PlaceId)))
+            panel:Text(name .. "  •  " .. string.format("%.1f, %.1f, %.1f", point.X, point.Y, point.Z))
         end
-        panel:InputText("aurex_delete_waypoint", "Waypoint to delete", WaypointDeleteName, function(value)
+        panel:InputText("aurex_delete_waypoint", "Name to remove", WaypointDeleteName, function(value)
             WaypointDeleteName = value
         end)
-        panel:Button("Delete selected name", function()
+        panel:Button("Delete waypoint", function()
             if DeleteWaypoint(WaypointDeleteName) then
                 Notify("Waypoint deleted")
             else
                 Notify("Waypoint not found")
             end
         end)
+        panel:Text("Bookmarks only. These do not move your character.")
 
-    elseif panel.page == 6 then
-        panel:Text("READ-ONLY WORKSPACE INSPECTOR")
-        panel:InputText("aurex_inspector_query", "Object name contains", InspectorQuery, function(value)
+    elseif selectedPage == 6 then
+        panel:Text("Workspace inspector")
+        panel:InputText("aurex_inspector_query", "Find objects by name", InspectorQuery, function(value)
             InspectorQuery = value
         end)
         panel:Button("Search workspace", function()
@@ -598,20 +590,19 @@ UI.AddTab("AUREX", function(tab)
             for _, item in ipairs(results) do
                 print("[AUREX Inspector] " .. item.Name .. " | " .. item.ClassName .. " | Parent: " .. item.Parent)
             end
-            Notify("Inspector printed " .. tostring(#results) .. " matches to console")
+            Notify(tostring(#results) .. " matches printed to console")
         end)
-        panel:Text("Search results are printed in the Matcha console.")
-        panel:Text("The inspector does not modify, invoke, or delete instances.")
+        panel:Text("Read-only search. Results appear in the Matcha console.")
+        panel:Text("No instances are modified, invoked, or deleted.")
 
-    elseif panel.page == 7 then
-        panel:Text("GAME INTEGRATIONS")
-        panel:Text("CURRENT PLACE ID")
-        panel:Text(tostring(game.PlaceId))
-        if #ModuleRegistry == 0 then panel:Text("No optional integrations registered") end
+    elseif selectedPage == 7 then
+        panel:Text("Game integrations")
+        panel:Text("Current place: " .. tostring(game.PlaceId))
+        if #ModuleRegistry == 0 then panel:Text("No optional integrations are registered.") end
         for _, module in ipairs(ModuleRegistry) do
             local status = ModuleStatus[module.Name]
             local label = status == true and "Loaded" or (status == false and "Failed" or "Not matched")
-            panel:Text(module.Name .. "  |  " .. label)
+            panel:Text(module.Name .. "  •  " .. label)
             if module.Description then panel:Text(module.Description) end
         end
         panel:Button("Rescan integrations", function()
@@ -621,28 +612,25 @@ UI.AddTab("AUREX", function(tab)
         end)
         panel:Text("Integrations must be included in the AUREX source before startup.")
 
-    elseif panel.page == 8 then
-        panel:Text("SESSION")
-        panel:Text("STARTED")
-        panel:Text(os.date("%Y-%m-%d %H:%M:%S", SessionStarted))
-        panel:Text("ELAPSED")
-        panel:Text(tostring(math.floor(os.time() - SessionStarted)) .. " seconds")
-        panel:Text("PLAYERS PRESENT")
-        panel:Text(tostring(#Players:GetPlayers()))
-        panel:Button("Write session snapshot", function()
+    elseif selectedPage == 8 then
+        panel:Text("Current session")
+        panel:Text("Started: " .. os.date("%Y-%m-%d %H:%M:%S", SessionStarted))
+        panel:Text("Elapsed: " .. tostring(math.floor(os.time() - SessionStarted)) .. " seconds")
+        panel:Text("Players present: " .. tostring(#Players:GetPlayers()))
+        panel:Button("Save session snapshot", function()
             AppendSessionLine("Snapshot | Players=" .. #Players:GetPlayers() .. " | Uptime=" .. (os.time() - SessionStarted) .. "s")
-            Notify("Session snapshot logged")
+            Notify("Session snapshot saved")
         end)
-        panel:Text("RECENT EVENTS")
-        if #NotificationLog == 0 then panel:Text("No events recorded") end
+        panel:Spacing()
+        panel:Text("Recent events")
+        if #NotificationLog == 0 then panel:Text("No events recorded yet.") end
         for index = 1, math.min(#NotificationLog, 10) do
             local entry = NotificationLog[index]
-            panel:Text(entry.Time .. "  |  " .. entry.Message)
+            panel:Text(entry.Time .. "  •  " .. entry.Message)
         end
-        panel:Text("Log file: " .. SESSION_PATH)
 
-    elseif panel.page == 9 then
-        panel:Text("CONFIGURATION PROFILES")
+    elseif selectedPage == 9 then
+        panel:Text("Configuration profiles")
         panel:InputText("aurex_profile_name", "Profile name", ProfileInputName, function(value)
             ProfileInputName = value
         end)
@@ -665,18 +653,19 @@ UI.AddTab("AUREX", function(tab)
                 Notify("Profile not found")
             end
         end)
-        panel:Text("SAVED PROFILES")
+        panel:Spacing()
+        panel:Text("Saved profiles")
         local profiles = ListProfiles()
-        if #profiles == 0 then panel:Text("No saved profiles") end
+        if #profiles == 0 then panel:Text("No profiles saved yet.") end
         for _, name in ipairs(profiles) do panel:Text(name) end
 
-    elseif panel.page == 10 then
-        panel:Text("GENERAL")
+    elseif selectedPage == 10 then
+        panel:Text("Preferences")
         panel:Toggle("aurex_notifications", "Notifications", Config.Notifications, function(state)
             Config.Notifications = state
             SaveConfig()
         end)
-        panel:Toggle("aurex_show_session", "Session readouts", Config.ShowSessionInfo, function(state)
+        panel:Toggle("aurex_show_session", "Show session information", Config.ShowSessionInfo, function(state)
             Config.ShowSessionInfo = state
             SaveConfig()
         end)
@@ -691,8 +680,8 @@ UI.AddTab("AUREX", function(tab)
             Notify("Default settings restored")
         end)
         panel:Spacing()
-        panel:Text("MATCHA")
-        panel:Text("Server Browser and native menu settings are provided by Matcha.")
+        panel:Text("Matcha")
+        panel:Text("Server Browser and native menu settings remain Matcha features.")
         panel:Button("Unload AUREX", function()
             ToggleCamera(false)
             RestoreEnvironment()
@@ -706,22 +695,16 @@ UI.AddTab("AUREX", function(tab)
         end)
     end
 
-    local status = tab:Section("LIVE STATUS", "Right")
-    status:Text("VERSION")
-    status:Text("v" .. VERSION)
-    status:Text("EXPERIENCE")
-    status:Text(gameInfo.Name)
-    status:Text("FPS")
-    status:Text(tostring(CurrentFPS))
-    status:Text("FRAME TIME")
-    status:Text(string.format("%.2f ms", LastDelta * 1000))
-    status:Text("PLAYERS")
-    status:Text(tostring(#Players:GetPlayers()))
-    status:Text("SESSION")
-    status:Text(tostring(math.floor(os.time() - SessionStarted)) .. " sec")
+    local status = tab:Section("Overview", "Right")
+    status:Text(gameInfo.Name .. "  •  " .. LocalPlayer.Name)
     status:Spacing()
-    status:Text("MATCHA INTEGRATIONS")
-    status:Text("Server Browser: native Matcha feature")
+    status:Text("Version: " .. VERSION)
+    status:Text("FPS: " .. tostring(CurrentFPS) .. "  •  " .. string.format("%.2f ms", LastDelta * 1000))
+    status:Text("Players: " .. tostring(#Players:GetPlayers()))
+    status:Text("Session: " .. tostring(math.floor(os.time() - SessionStarted)) .. " sec")
+    status:Spacing()
+    status:Text("Matcha integration")
+    status:Text("Server Browser: built into Matcha")
 end)
 
 --==================================================
